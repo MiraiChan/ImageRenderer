@@ -1,47 +1,60 @@
-//
-//  ScoreCard.swift
-//  ImageRenderer
-//
-//  Created by Almira Khafizova on 30.11.26.
-//
-
-
 import SwiftUI
 
 struct ScoreCard: View {
-  let date: Date
   let headline: String
   let score: Int
-  
+  let bestCombo: Int
+
   var body: some View {
-    
-    VStack(alignment: .leading, spacing: 16){
-      Text(date, format: .dateTime.weekday(.wide).month().day())
-        .font(.caption)
-        .foregroundStyle(.secondary)
-      
-      Text(headline)
-        .font(.headline)
-      
-      Text("\(score.formatted()) points")
-        .font(.title3)
-        .fixedSize(horizontal: false, vertical: true)
-      
-      HStack{
-        Image(systemName: "gamecontroller.fill")
-        Text("Pixel Dash")
+    VStack(alignment: .leading, spacing: 22) {
+      HStack {
+        Label("Pixel Dash", systemImage: "bolt.fill")
+          .font(.subheadline.weight(.semibold))
+        Spacer(minLength: 12)
+        Text("Neon Circuit")
+          .font(.caption.weight(.medium))
+          .foregroundStyle(.white.opacity(0.85))
       }
-      .font(.caption2)
-      .foregroundStyle(.purple)
+
+      VStack(alignment: .leading, spacing: 2) {
+        Text(headline)
+          .font(.headline)
+        Text(score, format: .number)
+          .font(.system(size: 60, weight: .black, design: .rounded))
+          .monospacedDigit()
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+          .accessibilityLabel("\(score.formatted()) points")
+        Text("points")
+          .font(.subheadline)
+          .foregroundStyle(.white.opacity(0.85))
+          .accessibilityHidden(true)
+      }
+
+      Divider()
+        .overlay(.white.opacity(0.25))
+
+      Label("Best combo · ×\(bestCombo)", systemImage: "flame.fill")
+        .font(.subheadline.weight(.semibold))
     }
+    .foregroundStyle(.white)
     .padding(24)
     .frame(width: 320, alignment: .leading)
-    .background(.background)
-    .clipShape(RoundedRectangle(cornerRadius: 20))
-    .overlay(RoundedRectangle(cornerRadius: 20).stroke(.quaternary, lineWidth: 2))
+    .background {
+      LinearGradient(
+        colors: [
+          Color(red: 0.10, green: 0.09, blue: 0.26),
+          Color(red: 0.31, green: 0.16, blue: 0.65),
+          Color(red: 0.55, green: 0.18, blue: 0.43)
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+      )
+    }
+    .clipShape(.rect(cornerRadius: 28))
   }
 }
 
 #Preview {
-  ScoreCard(date: Date.now, headline: "Score card", score: 1000)
+  ScoreCard(headline: "New High Score", score: 76_840, bestCombo: 24)
 }

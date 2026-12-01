@@ -9,10 +9,9 @@ import SwiftUI
 
 struct ContentView: View {
   private var card: ScoreCard {
-    ScoreCard(date: .now, headline: "New Personal Best", score: 48_250)
+    ScoreCard(headline: "New High Score", score: 76_840, bestCombo: 24)
   }
   
-  @Environment(\.displayScale) private var displayScale
   @Environment(\.colorScheme) private var colorScheme
   
   @State private var renderFailed = false
@@ -23,21 +22,19 @@ struct ContentView: View {
     VStack(spacing: 32){
       card
       
-      if let shareURL {
-        ShareLink(item: shareURL){
-          Label("Share Card", systemImage: "square.and.arrow.up")
+      Group {
+        if let shareURL {
+          ShareLink(item: shareURL) {
+            Label("Share Card", systemImage: "square.and.arrow.up")
+          }
+        } else {
+          Button(action: exportCard) {
+            Label("Create Image", systemImage: "photo")
+          }
         }
-        .buttonStyle(.borderedProminent)
       }
-      else {
-        Button{
-          exportCard()
-        } label: {
-          Label("Create Image", systemImage: "photo")
-        }
-        .buttonStyle(.borderedProminent)
-      }
-      
+      .buttonStyle(CardActionStyle())
+
       if renderFailed {
         Text("Couldn't Create Image")
           .font(.footnote)
@@ -56,6 +53,29 @@ struct ContentView: View {
     }
     shareURL = url
     renderFailed = false
+  }
+}
+
+private struct CardActionStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(.white)
+      .padding(.horizontal, 24)
+      .padding(.vertical, 12)
+      .frame(minHeight: 44)
+      .background {
+        LinearGradient(
+          colors: [
+            Color(red: 0.31, green: 0.16, blue: 0.65),
+            Color(red: 0.55, green: 0.18, blue: 0.43)
+          ],
+          startPoint: .leading,
+          endPoint: .trailing
+        )
+      }
+      .clipShape(Capsule())
+      .opacity(configuration.isPressed ? 0.78 : 1)
   }
 }
 
